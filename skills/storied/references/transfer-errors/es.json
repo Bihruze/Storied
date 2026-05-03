@@ -1,0 +1,71 @@
+{
+  "l1": "es",
+  "language_name": "Spanish",
+  "version": "0.1.0",
+  "status": "stub-with-seed-content",
+  "note": "Seed content — five high-frequency Spanish-L1 → English transfer errors. Linguistically grounded but not exhaustive. Tier 1 expansion (post-hackathon) targets at least 25 entries.",
+  "categories": [
+    "verb_aspect",
+    "ser_estar",
+    "gender_agreement",
+    "false_friend",
+    "phonology"
+  ],
+  "transfer_errors": [
+    {
+      "id": "es-aspect-01",
+      "category": "verb_aspect",
+      "pattern": "simple_past_for_present_perfect_with_today",
+      "example_l1_thinking": "*I went to the gym today (ES: 'fui al gimnasio hoy' — Spanish allows preterite with 'today')",
+      "correct": "I have been to the gym today.",
+      "frequency": 0.74,
+      "first_introduced_cefr": "A2",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "after 2 occurrences in a session, in-character correction"
+    },
+    {
+      "id": "es-ser-estar-01",
+      "category": "ser_estar",
+      "pattern": "be_for_temporary_state_uses_estar_pattern",
+      "example_l1_thinking": "*I am tired today and I am from Madrid (ES uses 'estar cansado' / 'ser de Madrid' — both render as 'am' in English; learners over-mark with extra structure)",
+      "correct": "I am tired today, and I am from Madrid.",
+      "frequency": 0.58,
+      "first_introduced_cefr": "A2",
+      "common_until_cefr": "B1",
+      "tutor_strategy": "silent log; surface only if confused with 'have' for age"
+    },
+    {
+      "id": "es-agreement-01",
+      "category": "gender_agreement",
+      "pattern": "gendered_adjective_after_noun",
+      "example_l1_thinking": "*the house white (ES: 'la casa blanca' — adjective follows the noun and agrees in gender)",
+      "correct": "the white house",
+      "frequency": 0.69,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B1",
+      "tutor_strategy": "after 3 occurrences in a session, in-character correction"
+    },
+    {
+      "id": "es-false-friend-01",
+      "category": "false_friend",
+      "pattern": "embarrassed_vs_pregnant",
+      "example_l1_thinking": "*I am embarrassed (ES: 'embarazada' actually means 'pregnant'; learners reach for the cognate to mean 'embarrassed')",
+      "correct": "I am embarrassed.",
+      "frequency": 0.42,
+      "first_introduced_cefr": "B1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "single-shot correction; flag the false-friend explicitly"
+    },
+    {
+      "id": "es-phon-01",
+      "category": "phonology",
+      "pattern": "epenthetic_e_before_s_consonant_cluster",
+      "example_l1_thinking": "*estudent / espeak / especial (ES inserts /e/ before initial s+C clusters: 'estudiante', 'español')",
+      "correct": "student / speak / special",
+      "frequency": 0.81,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "phonological — surface only when speaking-practice mode runs"
+    }
+  ]
+}

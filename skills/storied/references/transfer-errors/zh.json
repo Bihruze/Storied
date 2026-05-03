@@ -1,0 +1,72 @@
+{
+  "l1": "zh",
+  "language_name": "Chinese (Mandarin)",
+  "version": "0.1.0",
+  "status": "stub-with-seed-content",
+  "note": "Seed content — five high-frequency Mandarin-L1 → English transfer errors. Linguistically grounded but not exhaustive. Tier 1 expansion (post-hackathon) targets at least 25 entries.",
+  "categories": [
+    "article",
+    "verb_aspect",
+    "copula",
+    "classifier",
+    "word_order",
+    "phonology"
+  ],
+  "transfer_errors": [
+    {
+      "id": "zh-art-01",
+      "category": "article",
+      "pattern": "missing_article_singular_count_noun",
+      "example_l1_thinking": "*I bought book yesterday (ZH: '我昨天买书了' — Mandarin has no article system, count nouns appear bare)",
+      "correct": "I bought a book yesterday.",
+      "frequency": 0.84,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "after 3 occurrences in a session, in-character correction"
+    },
+    {
+      "id": "zh-aspect-01",
+      "category": "verb_aspect",
+      "pattern": "uninflected_verb_for_past",
+      "example_l1_thinking": "*Yesterday I go to the market (ZH: '昨天我去市场' — Mandarin verbs do not inflect for tense; aspect is signalled lexically with 了 / 过)",
+      "correct": "Yesterday I went to the market.",
+      "frequency": 0.78,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "after 2 occurrences in a session, in-character correction"
+    },
+    {
+      "id": "zh-copula-01",
+      "category": "copula",
+      "pattern": "copula_deletion_with_adjective_predicate",
+      "example_l1_thinking": "*The weather very cold today (ZH: '今天天气很冷' — adjectives function predicatively without 'be'; 是 ('shì') is reserved for noun predicates)",
+      "correct": "The weather is very cold today.",
+      "frequency": 0.71,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B1",
+      "tutor_strategy": "after 2 occurrences in a session, in-character correction"
+    },
+    {
+      "id": "zh-classifier-01",
+      "category": "classifier",
+      "pattern": "redundant_quantifier_phrase",
+      "example_l1_thinking": "*I want to give you a piece of advice / a sheet of paper (ZH: '一条建议' / '一张纸' — Mandarin classifiers feel obligatory; learners over-extend 'piece of' / 'sheet of' to mass nouns where English wouldn't require it, or omit the article entirely)",
+      "correct": "I want to give you advice. / I need a sheet of paper.",
+      "frequency": 0.55,
+      "first_introduced_cefr": "B1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "silent log; surface as a usage tip rather than a correction"
+    },
+    {
+      "id": "zh-phon-01",
+      "category": "phonology",
+      "pattern": "final_consonant_cluster_simplification",
+      "example_l1_thinking": "*lis (for 'list'), ren (for 'rent') — Mandarin syllables end in vowel, /n/, /ŋ/, or /r/; final consonant clusters are reduced or unreleased",
+      "correct": "list / rent (release the final /t/)",
+      "frequency": 0.76,
+      "first_introduced_cefr": "A1",
+      "common_until_cefr": "B2",
+      "tutor_strategy": "phonological — surface only when speaking-practice mode runs"
+    }
+  ]
+}

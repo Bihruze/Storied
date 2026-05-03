@@ -1,0 +1,295 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Material Design 3 token palette — defined as CSS variables so the dark
+ * theme can override them with a single `[class~="dark"]` selector instead
+ * of every utility carrying a `dark:` variant. Tailwind config consumes
+ * `var(--color-*)` for each named color, so any `bg-surface`, `text-primary`
+ * etc. utility automatically picks up the dark palette when ThemeProvider
+ * adds the `dark` class to <html>.
+ */
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --color-surface: 255 248 243; /* #fff8f3 */
+    --color-surface-dim: 228 216 203;
+    --color-surface-bright: 255 248 243;
+    --color-surface-container-lowest: 255 255 255;
+    --color-surface-container-low: 254 242 228;
+    --color-surface-container: 248 236 222;
+    --color-surface-container-high: 242 230 216;
+    --color-surface-container-highest: 236 225 211;
+    --color-surface-variant: 236 225 211;
+    --color-on-surface: 32 27 18; /* #201b12 */
+    --color-on-surface-variant: 81 68 56;
+    --color-inverse-surface: 54 47 38;
+    --color-inverse-on-surface: 251 239 225;
+    --color-outline: 132 116 102;
+    --color-outline-variant: 214 195 179;
+    --color-surface-tint: 135 82 6;
+
+    --color-primary: 135 82 6; /* #875206 amber */
+    --color-on-primary: 255 255 255;
+    --color-primary-container: 200 137 62;
+    --color-on-primary-container: 70 40 0;
+    --color-inverse-primary: 255 184 104;
+    --color-primary-fixed: 255 221 187;
+    --color-primary-fixed-dim: 255 184 104;
+    --color-on-primary-fixed: 43 23 0;
+    --color-on-primary-fixed-variant: 103 61 0;
+
+    --color-secondary: 56 101 106; /* #38656a teal */
+    --color-on-secondary: 255 255 255;
+    --color-secondary-container: 187 235 241;
+    --color-on-secondary-container: 62 107 112;
+    --color-secondary-fixed: 187 235 241;
+    --color-secondary-fixed-dim: 160 207 212;
+    --color-on-secondary-fixed: 0 32 35;
+    --color-on-secondary-fixed-variant: 30 77 82;
+
+    --color-tertiary: 64 103 63; /* #40673f green */
+    --color-on-tertiary: 255 255 255;
+    --color-tertiary-container: 119 161 115;
+    --color-on-tertiary-container: 16 54 19;
+    --color-tertiary-fixed: 193 238 187;
+    --color-tertiary-fixed-dim: 166 210 160;
+    --color-on-tertiary-fixed: 0 34 5;
+    --color-on-tertiary-fixed-variant: 41 79 41;
+
+    --color-error: 186 26 26;
+    --color-on-error: 255 255 255;
+    --color-error-container: 255 218 214;
+    --color-on-error-container: 147 0 10;
+
+    --color-background: 255 248 243;
+    --color-on-background: 32 27 18;
+
+    /* Reading-room glow tints used by .dotted-underline / .text-glow. */
+    --color-amber-soft: 247 226 107;
+    --color-amber-strong: 135 82 6;
+  }
+
+  /*
+   * Dark palette — same MD3 token names, inverted. Activated when
+   * ThemeProvider toggles the `dark` class on <html>. Surfaces flip from
+   * warm parchment to a deep ink-brown; primary/secondary/tertiary chroma
+   * shift toward their dark-mode counterparts so contrast stays readable.
+   */
+  .dark {
+    color-scheme: dark;
+
+    --color-surface: 26 22 18; /* #1a1612 ink */
+    --color-surface-dim: 31 26 20;
+    --color-surface-bright: 34 28 21;
+    --color-surface-container-lowest: 20 17 13;
+    --color-surface-container-low: 28 24 18;
+    --color-surface-container: 34 29 22;
+    --color-surface-container-high: 40 34 26;
+    --color-surface-container-highest: 46 39 30;
+    --color-surface-variant: 46 39 30;
+    --color-on-surface: 237 224 211; /* parchment text */
+    --color-on-surface-variant: 196 181 163;
+    --color-inverse-surface: 237 224 211;
+    --color-inverse-on-surface: 26 22 18;
+    --color-outline: 150 134 117;
+    /* Bumped from 74/63/51 (~1.6:1) to 94/80/65 (~3:1) so subtle borders
+     * are actually visible against the dark surfaces. The previous tone
+     * was below WCAG non-text contrast minimum and made cards bleed
+     * into the background. */
+    --color-outline-variant: 94 80 65;
+    --color-surface-tint: 255 184 104;
+
+    --color-primary: 255 184 104; /* warm amber pops on dark */
+    --color-on-primary: 43 23 0;
+    --color-primary-container: 103 70 14;
+    --color-on-primary-container: 255 221 187;
+    --color-inverse-primary: 135 82 6;
+    --color-primary-fixed: 255 221 187;
+    --color-primary-fixed-dim: 255 184 104;
+    --color-on-primary-fixed: 43 23 0;
+    --color-on-primary-fixed-variant: 103 61 0;
+
+    --color-secondary: 160 207 212;
+    --color-on-secondary: 0 32 35;
+    --color-secondary-container: 30 77 82;
+    --color-on-secondary-container: 187 235 241;
+    --color-secondary-fixed: 187 235 241;
+    --color-secondary-fixed-dim: 160 207 212;
+    --color-on-secondary-fixed: 0 32 35;
+    --color-on-secondary-fixed-variant: 30 77 82;
+
+    --color-tertiary: 166 210 160;
+    --color-on-tertiary: 0 34 5;
+    --color-tertiary-container: 41 79 41;
+    --color-on-tertiary-container: 193 238 187;
+    --color-tertiary-fixed: 193 238 187;
+    --color-tertiary-fixed-dim: 166 210 160;
+    --color-on-tertiary-fixed: 0 34 5;
+    --color-on-tertiary-fixed-variant: 41 79 41;
+
+    --color-error: 255 180 171;
+    --color-on-error: 105 0 5;
+    --color-error-container: 147 0 10;
+    --color-on-error-container: 255 218 214;
+
+    --color-background: 26 22 18;
+    --color-on-background: 237 224 211;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-surface text-on-surface;
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background-color: rgb(var(--color-primary-container) / 0.35);
+    color: rgb(var(--color-on-surface));
+  }
+}
+
+@layer components {
+  /* Glossed word — dotted amber underline reveals tooltip on hover */
+  .dotted-underline {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: rgb(var(--color-amber-strong) / 0.5);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: text-decoration-color 200ms;
+  }
+  .dotted-underline:hover {
+    text-decoration-color: rgb(var(--color-amber-strong) / 1);
+    background-color: rgb(var(--color-amber-soft) / 0.4);
+    border-radius: 2px;
+  }
+  .dark .dotted-underline {
+    text-decoration-color: rgb(var(--color-primary) / 0.7);
+  }
+  .dark .dotted-underline:hover {
+    text-decoration-color: rgb(var(--color-primary) / 1);
+    background-color: rgb(var(--color-primary) / 0.18);
+  }
+
+  /* Book-page wrapper for the chapter reader. Gives the column a cream
+     paper background with subtle texture, side-edge shadow that reads
+     as the gutter of an open book, and a faint top fold-line. The
+     page-open keyframe (defined in tailwind.config.ts) is applied
+     separately via `animate-page-open` so this class is purely visual. */
+  .book-page {
+    position: relative;
+    transform-origin: 50% 0%;
+    background-color: rgb(252 247 238);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.88 0 0 0 0 0.78 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.04),
+      inset 14px 0 22px -18px rgb(0 0 0 / 0.18),
+      inset -14px 0 22px -18px rgb(0 0 0 / 0.18),
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 8px 24px -8px rgb(0 0 0 / 0.10);
+  }
+  .book-page::before {
+    /* Faint vertical fold line down the middle, mimicking an open book's
+       central gutter without forcing two columns. */
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0 / 0.05) 18%,
+      rgb(0 0 0 / 0.05) 82%,
+      transparent
+    );
+    pointer-events: none;
+  }
+  .dark .book-page {
+    background-color: rgb(28 24 20);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoiseDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.14 0 0 0 0 0.10 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoiseDark)'/%3E%3C/svg%3E");
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.04),
+      inset 14px 0 22px -18px rgb(0 0 0 / 0.6),
+      inset -14px 0 22px -18px rgb(0 0 0 / 0.6),
+      0 1px 2px rgb(0 0 0 / 0.4),
+      0 8px 24px -8px rgb(0 0 0 / 0.5);
+  }
+  /* Honor reduced-motion preference — replace the rotating lift with a
+     simple opacity fade so the user still sees the chapter "appear",
+     just without parallax / 3D motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .book-page.animate-page-open {
+      animation: fade-in 400ms ease-out both !important;
+    }
+  }
+
+  /* Subtle paper texture for backgrounds (used on Vocabulary screen) */
+  .parchment-texture {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+  .dark .parchment-texture {
+    /* Inverted-luminance noise that doesn't blow out on dark backgrounds. */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.15 0 0 0 0 0.11 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+
+  /* Thin custom scrollbar matching the literary aesthetic */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--color-outline) / 0.3);
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--color-outline) / 0.5);
+  }
+
+  /* Phrasal verb / idiom gloss — italic gray block under sentence */
+  .phrasal-gloss {
+    @apply mt-1 text-caption italic;
+    color: rgb(var(--color-outline));
+  }
+
+  /* Reading column max width per DESIGN.md */
+  .reading-column {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Subtle text glow for hero titles (Library hero) */
+  .text-glow {
+    text-shadow: 0 0 20px rgb(var(--color-primary) / 0.15);
+  }
+
+  /* RTL adjustments — minimal targeted overrides. Tailwind v3 has logical
+     properties through ms-/me- utilities, but a few absolute-positioned or
+     directional bits in Storied (skip-link, popover anchors, the close
+     button on TutorShadowAside) need manual flips when dir="rtl". */
+  [dir="rtl"] .sr-only.fixed {
+    /* Skip link slides in from the right edge instead of the left. */
+    left: auto;
+    right: 0.5rem;
+  }
+  [dir="rtl"] .text-glow {
+    /* Text-shadow position is direction-agnostic — no change. Listed for
+       clarity if a future shadow gains an X offset. */
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "storied",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storied — adaptive English learning through interactive literary roleplay, powered by Hermes Agent",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm --filter web lint",
+    "typecheck": "pnpm --filter web typecheck"
+  }
+}

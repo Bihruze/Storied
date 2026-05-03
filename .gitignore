@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.turbo/
+.env*.local
+.DS_Store
+dist/
+build/
+*.log
+.vercel
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+venv/
