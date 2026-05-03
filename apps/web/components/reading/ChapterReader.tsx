@@ -322,6 +322,15 @@ export function ChapterReader({
   const characterIdForCorrection =
     story?.primaryCharacterId ?? "sherlock-holmes";
 
+  // Pair the protagonist with a sidekick character so the reader sees both
+  // voices reacting to the same line. The Hermes gateway runs the two LLM
+  // calls in parallel — this is the "concurrent subagents" path the
+  // skill package was designed for. New books can extend this map.
+  const SIDEKICK_BY_PRIMARY: Record<string, string> = {
+    "sherlock-holmes": "john-watson",
+  };
+  const secondaryCharacterId = SIDEKICK_BY_PRIMARY[characterIdForCorrection];
+
   return (
     <>
       <ReadingProgress />
@@ -369,6 +378,7 @@ export function ChapterReader({
       {/* Reply opportunity, after the reader has finished the chapter */}
       <WatsonReplyForm
         characterId={characterIdForCorrection}
+        secondaryCharacterId={secondaryCharacterId}
         prompt={
           bookId === "sherlock-bohemia"
             ? "Sherlock turns toward you. Reply as Watson."

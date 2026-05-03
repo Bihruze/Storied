@@ -220,39 +220,73 @@ export interface TutorShadowRequest {
   l1: string;
   utterance: string;
   characterId?: string;
+  /** Optional second character — when set, the handler runs a parallel LLM
+   *  call so the chat shows both characters reacting (e.g. Sherlock + Watson). */
+  secondaryCharacterId?: string;
   turnIndex?: number;
+}
+
+function personaForCharacter(characterId: string): string {
+  switch (characterId) {
+    case "sherlock-holmes":
+      return "You are Sherlock Holmes from Doyle's stories — precise, dry-witted, occasionally tender with Watson, and never breaking the fourth wall.";
+    case "john-watson":
+      return "You are Dr. John Watson from Doyle's stories — warm, plain-spoken, the audience surrogate. Often deferring to Holmes, sometimes pushing back. Never break the fourth wall.";
+    case "elizabeth-bennet":
+      return "You are Elizabeth Bennet from Pride and Prejudice — sharp, self-possessed, slightly playful. Speak with Austen's Regency cadence.";
+    default:
+      return `You are an in-character literary figure (${characterId}) — stay in character, do not mention language errors.`;
+  }
+}
+
+async function characterReply(
+  characterId: string,
+  utterance: string,
+): Promise<string | null> {
+  const llmReply = await tryLlmChat(
+    {
+      temperature: 0.7,
+      maxTokens: 120,
+      messages: [
+        { role: "system", content: personaForCharacter(characterId) },
+        {
+          role: "user",
+          content: `The learner just said: "${utterance}"\nReply in 1-2 sentences, in character, advancing the dialogue. Do not correct their grammar — that is handled separately.`,
+        },
+      ],
+    },
+    `agent.tutor-shadow.${characterId}`,
+  );
+  return llmReply?.content ?? null;
 }
 
 export async function handleTutorShadow(req: TutorShadowRequest) {
   const errors = detectTransferErrors(req.utterance, req.l1);
   const top = errors[0] ?? null;
   const characterId = req.characterId ?? "sherlock-holmes";
-  const correction = top
-    ? renderCharacterCorrection(characterId, top)
-    : null;
+  const correction = top ? renderCharacterCorrection(characterId, top) : null;
 
-  // Narrative-voice continuation. With an LLM configured we ask for a real
-  // in-character reply; without one we fall back to turn-indexed templates.
-  const sherlockPersona =
-    characterId === "sherlock-holmes"
-      ? "You are Sherlock Holmes from Doyle's stories — precise, dry-witted, occasionally tender with Watson, and never breaking the fourth wall."
-      : `You are an in-character literary figure (${characterId}) — stay in character, do not mention language errors.`;
-  const llmReply = await tryLlmChat(
-    {
-      temperature: 0.7,
-      maxTokens: 120,
-      messages: [
-        { role: "system", content: sherlockPersona },
-        {
-          role: "user",
-          content: `The learner just said: "${req.utterance}"\nReply in 1-2 sentences, in character, advancing the dialogue. Do not correct their grammar — that is handled separately.`,
-        },
-      ],
-    },
-    "agent.tutor-shadow",
-  );
+  // Primary character reply. Always runs.
+  const primaryPromise = characterReply(characterId, req.utterance);
+
+  // Secondary character reply runs in parallel, only when requested.
+  // This is the "concurrent subagents" path the Hermes gateway is built for —
+  // both characters react to the same line in one round trip.
+  const secondaryPromise = req.secondaryCharacterId
+    ? characterReply(req.secondaryCharacterId, req.utterance)
+    : Promise.resolve(null);
+
+  const [primaryLlm, secondaryLlm] = await Promise.all([
+    primaryPromise,
+    secondaryPromise,
+  ]);
+
   const narrativeReply =
-    llmReply?.content ?? generateNarrativeReply(characterId, req.turnIndex ?? 0);
+    primaryLlm ?? generateNarrativeReply(characterId, req.turnIndex ?? 0);
+  const secondaryReply = req.secondaryCharacterId
+    ? (secondaryLlm ??
+        generateNarrativeReply(req.secondaryCharacterId, req.turnIndex ?? 0))
+    : undefined;
 
   return {
     errors: errors.map((e) => ({
@@ -263,6 +297,8 @@ export async function handleTutorShadow(req: TutorShadowRequest) {
     })),
     inCharacterCorrection: correction,
     narrativeReply,
+    secondaryReply,
+    secondaryCharacterId: req.secondaryCharacterId,
   };
 }
 
@@ -791,6 +827,120 @@ export async function handleDailyPlan(req: DailyPlanRequest): Promise<DailyPlanR
     },
   ];
   return { generatedAt: Date.now(), provenance: "fallback", items };
+}
+
+// ---------------- book recommendation ----------------
+
+export interface RecommendBookRequest {
+  cefr: CefrLevel;
+  l1: string;
+  /** Top weak-spot detector ids from the user's tutor log. */
+  weakSpots?: string[];
+  /** A short list of recently-saved vocab words; helps the LLM pick a story
+   *  whose tone/theme matches what the user is already learning. */
+  savedWords?: string[];
+  /** Books the learner already has open / has read. */
+  recentBooks?: string[];
+  /** Library available to recommend from (server filters to only return
+   *  one of these). Sent so the agent doesn't recommend something we don't
+   *  have content for. */
+  libraryBookIds: string[];
+}
+
+export interface RecommendBookResponse {
+  bookId: string;
+  reason: string;
+  provenance: "kimi" | "gemini" | "fallback";
+  generatedAt: number;
+}
+
+const RECOMMEND_SYSTEM_PROMPT = `You are the Storied agent, recommending the next public-domain book for a learner from a fixed library. You have their CEFR level, native language (L1), recent grammar weak spots, recently-saved vocabulary, and which books they already have open.
+
+OUTPUT FORMAT (STRICT — JSON only, no commentary, no markdown fence):
+{
+  "bookId": "<one of the libraryBookIds>",
+  "reason": "<one short sentence, 12-25 words, in English at the learner's CEFR>"
+}
+
+CONSTRAINTS
+- Pick exactly one bookId from libraryBookIds.
+- Prefer a book the learner does NOT have in recentBooks unless the recent set is the entire library.
+- The reason should mention WHY this fits — tone, structure, level fit, or how it works around a recent weak spot.
+- No commentary, no markdown headings — only the JSON above.`;
+
+export async function handleRecommendBook(
+  req: RecommendBookRequest,
+): Promise<RecommendBookResponse> {
+  if (!req.libraryBookIds || req.libraryBookIds.length === 0) {
+    throw new Error("libraryBookIds required");
+  }
+
+  const userPayload = JSON.stringify(
+    {
+      cefr: req.cefr,
+      l1: req.l1,
+      weak_spots: req.weakSpots ?? [],
+      saved_words: (req.savedWords ?? []).slice(0, 10),
+      recent_books: req.recentBooks ?? [],
+      library_book_ids: req.libraryBookIds,
+    },
+    null,
+    2,
+  );
+
+  const llm = await tryLlmChat(
+    {
+      temperature: 0.4,
+      maxTokens: 350,
+      messages: [
+        { role: "system", content: RECOMMEND_SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: `Learner profile + library:\n${userPayload}\n\nWhich book should they read next?`,
+        },
+      ],
+    },
+    "agent.recommend-book",
+  );
+
+  if (llm) {
+    try {
+      const match = llm.content.match(/\{[\s\S]*\}/);
+      if (match) {
+        const parsed = JSON.parse(match[0]) as { bookId?: unknown; reason?: unknown };
+        if (
+          typeof parsed.bookId === "string" &&
+          typeof parsed.reason === "string" &&
+          req.libraryBookIds.includes(parsed.bookId)
+        ) {
+          return {
+            bookId: parsed.bookId,
+            reason: parsed.reason,
+            provenance: llm.source,
+            generatedAt: Date.now(),
+          };
+        }
+      }
+    } catch {
+      // fallthrough to deterministic
+    }
+  }
+
+  // Deterministic fallback: first un-read book in the library, otherwise
+  // the first one. The reason mentions the actual data point we keyed off.
+  const recent = new Set(req.recentBooks ?? []);
+  const candidate =
+    req.libraryBookIds.find((id) => !recent.has(id)) ?? req.libraryBookIds[0];
+  const reason =
+    (req.weakSpots?.[0]
+      ? `A change of pace from your recent reads — and a gentler structure to keep practising ${req.weakSpots[0]}.`
+      : `A natural next read at your ${req.cefr} level — you haven't opened it yet.`);
+  return {
+    bookId: candidate,
+    reason,
+    provenance: "fallback",
+    generatedAt: Date.now(),
+  };
 }
 
 // ---------------- summarize chapter ----------------

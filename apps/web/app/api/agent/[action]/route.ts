@@ -19,6 +19,7 @@ import {
   handleGenerateChapter,
   handleImportBook,
   handleLevelProbe,
+  handleRecommendBook,
   handleSearchVolumes,
   handleSummarizeChapter,
   handleTts,
@@ -28,6 +29,7 @@ import {
   type GenerateChapterRequest,
   type ImportBookRequest,
   type LevelProbeRequest,
+  type RecommendBookRequest,
   type SearchVolumesRequest,
   type SummarizeChapterRequest,
   type TtsRequest,
@@ -47,6 +49,7 @@ const ALLOWED_ACTIONS = new Set([
   "status",
   "daily-plan",
   "summarize-chapter",
+  "recommend-book",
 ]);
 
 /**
@@ -76,6 +79,8 @@ async function runInProcess(action: string, body: unknown): Promise<NextResponse
         return NextResponse.json(await handleDailyPlan(body as DailyPlanRequest));
       case "summarize-chapter":
         return NextResponse.json(await handleSummarizeChapter(body as SummarizeChapterRequest));
+      case "recommend-book":
+        return NextResponse.json(await handleRecommendBook(body as RecommendBookRequest));
       case "status":
         return NextResponse.json(backendStatus());
       default:

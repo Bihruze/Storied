@@ -9,6 +9,7 @@ import { AddBookButton } from "@/components/library/AddBookButton";
 import { ImportedBooksSection } from "@/components/library/ImportedBooksSection";
 import { FeatureShowcase } from "@/components/library/FeatureShowcase";
 import { AgentDailyPlan } from "@/components/library/AgentDailyPlan";
+import { AgentBookRecommendation } from "@/components/library/AgentBookRecommendation";
 import { books } from "@/lib/content/fixtures";
 import { useProfileStore } from "@/lib/store/profile";
 
@@ -32,6 +33,7 @@ export default function LibraryPage() {
       <main id="main-content" className="flex-1 pb-32">
         <FeatureShowcase />
         <AgentDailyPlan />
+        <AgentBookRecommendation />
         <LibraryHero
           book={featured}
           inProgress={isContinuing}

@@ -13,8 +13,32 @@ import { useProfileStore } from "@/lib/store/profile";
 import { speak } from "@/lib/audio";
 import { cn } from "@/lib/utils";
 
+// Display label for a known character id. We keep this tiny static map on
+// the frontend so the secondary-reply bubble can show "Watson adds" instead
+// of "john-watson adds" without forcing every API call to round-trip the
+// character's full display name. New characters fall back to an Title-Case
+// of the id so the UI never shows a kebab.
+const CHARACTER_LABEL: Record<string, string> = {
+  "sherlock-holmes": "Holmes",
+  "john-watson": "Watson",
+  "elizabeth-bennet": "Elizabeth",
+};
+
+function characterLabel(id: string | null | undefined): string {
+  if (!id) return "";
+  if (CHARACTER_LABEL[id]) return CHARACTER_LABEL[id];
+  return id
+    .split("-")
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join(" ");
+}
+
 interface WatsonReplyFormProps {
   characterId: string;
+  /** Optional second character — when set, the agent dispatches a parallel
+   *  in-character reply so the chat shows both characters reacting (e.g.
+   *  Sherlock + Watson on the Sherlock-Bohemia chapters). */
+  secondaryCharacterId?: string;
   prompt: string;
   sceneContext: string;
 }
@@ -24,10 +48,13 @@ interface ChatTurn {
   utterance: string;
   correction: TutorShadowResponse["inCharacterCorrection"];
   reply: string | null;
+  secondaryReply: string | null;
+  secondaryCharacterId: string | null;
 }
 
 export function WatsonReplyForm({
   characterId,
+  secondaryCharacterId,
   prompt,
   sceneContext,
 }: WatsonReplyFormProps) {
@@ -51,6 +78,7 @@ export function WatsonReplyForm({
         l1: l1 || "tr",
         utterance: text,
         characterId,
+        secondaryCharacterId,
         turnIndex: history.length,
       });
       const top = result.errors[0] ?? null;
@@ -77,6 +105,8 @@ export function WatsonReplyForm({
           utterance: text,
           correction: result.inCharacterCorrection,
           reply: result.narrativeReply ?? null,
+          secondaryReply: result.secondaryReply ?? null,
+          secondaryCharacterId: result.secondaryCharacterId ?? null,
         },
       ]);
       setDraft("");
@@ -136,7 +166,7 @@ export function WatsonReplyForm({
               {/* Tutor correction (if any) */}
               {h.correction && <TutorShadowAside correction={h.correction} />}
 
-              {/* Character reply */}
+              {/* Character reply (primary) */}
               {h.reply && (
                 <div className="flex justify-start">
                   <div className="max-w-[80%] space-y-1">
@@ -148,6 +178,36 @@ export function WatsonReplyForm({
                         type="button"
                         onClick={() => playReply(h.reply!)}
                         className="mb-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+                        aria-label={t("watsonHearLine")}
+                        title={t("watsonVoiceLine")}
+                      >
+                        <Volume2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Secondary character reply — Watson chiming in after Sherlock,
+                  for example. Visually distinct (tertiary tone, smaller font,
+                  prefixed with the character name) so the reader can tell
+                  the two voices apart. */}
+              {h.secondaryReply && (
+                <div className="flex justify-start">
+                  <div className="max-w-[80%] space-y-1">
+                    <div className="flex items-end gap-2">
+                      <p className="rounded-2xl rounded-tl-md bg-tertiary-container/30 px-md py-2 font-reading-body text-sm italic text-on-tertiary-container shadow-soft">
+                        <span className="block font-ui-label text-[10px] font-bold uppercase tracking-widest text-tertiary opacity-80">
+                          {t("secondarySpeaker", {
+                            name: characterLabel(h.secondaryCharacterId),
+                          })}
+                        </span>
+                        “{h.secondaryReply}”
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => playReply(h.secondaryReply!)}
+                        className="mb-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-tertiary"
                         aria-label={t("watsonHearLine")}
                         title={t("watsonVoiceLine")}
                       >

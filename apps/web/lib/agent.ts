@@ -72,6 +72,11 @@ export interface TutorShadowRequest {
   l1: string;
   utterance: string;
   characterId?: string;
+  /** Optional second character — when set, the response includes a parallel
+   *  in-character reply so the chat shows both reactions (e.g. Watson piping
+   *  in after Sherlock). The Hermes gateway runs the two LLM calls in
+   *  parallel; the in-process backend does the same with Promise.all. */
+  secondaryCharacterId?: string;
   /** Zero-based turn index in the current dialogue, used to vary replies. */
   turnIndex?: number;
 }
@@ -90,6 +95,10 @@ export interface TutorShadowResponse {
   } | null;
   /** Narrative-voice continuation from the character — drives multi-turn chat. */
   narrativeReply?: string;
+  /** When the request named a secondaryCharacterId, the response includes that
+   *  character's parallel reply. */
+  secondaryReply?: string;
+  secondaryCharacterId?: string;
 }
 
 export interface TtsRequest {
@@ -396,6 +405,30 @@ export async function summarizeChapter(
   req: SummarizeChapterRequest,
 ): Promise<SummarizeChapterResponse> {
   return await postAgent<SummarizeChapterResponse>("summarize-chapter", req);
+}
+
+// ---------- Smart book recommendation ----------
+
+export interface RecommendBookRequest {
+  cefr: CefrLevel;
+  l1: string;
+  weakSpots?: string[];
+  savedWords?: string[];
+  recentBooks?: string[];
+  libraryBookIds: string[];
+}
+
+export interface RecommendBookResponse {
+  bookId: string;
+  reason: string;
+  provenance: "kimi" | "gemini" | "fallback";
+  generatedAt: number;
+}
+
+export async function recommendBook(
+  req: RecommendBookRequest,
+): Promise<RecommendBookResponse> {
+  return await postAgent<RecommendBookResponse>("recommend-book", req);
 }
 
 export async function getBackendStatus(): Promise<BackendStatus | null> {
